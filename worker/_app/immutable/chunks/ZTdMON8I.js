@@ -1,1 +1,0 @@
-import{h as o,e as l,g as v,E as y,r as f,i as m,j as p,k as i,H as T,l as g}from"./CzfzhmPB.js";import{B as A}from"./DuFSrWVX.js";function k(d,_,e){var s;o&&(s=g,l());var r=new A(d);v(()=>{var a=_()??null;if(o){var h=f(s),c=h===T,u=a!==null;if(c!==u){var t=m();p(t),r.anchor=t,i(!1),r.ensure(a,a&&(n=>e(n,a))),i(!0);return}}r.ensure(a,a&&(n=>e(n,a)))},y)}export{k as c};
