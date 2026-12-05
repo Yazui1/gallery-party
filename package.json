@@ -1,0 +1,13 @@
+{
+	"scripts": {
+		"deploy": "npm run db:migrations:apply && wrangler deploy",
+		"db:migrations:apply": "wrangler d1 migrations apply gallery-party-db --remote"
+	},
+	"cloudflare": {
+		"bindings": {
+			"ENCRYPTED_CONFIG": {
+				"description": "Generate one using [Gallery Party Config Generator](https://yazui1.github.io/gallery-party)."
+			}
+		}
+	}
+}
