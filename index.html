@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Gallery Party — Config Generator</title>
+		<style>
+			:root {
+				--bg: #111111;
+				--surface: #171717;
+				--input: #0a0a0a;
+				--raised: #222222;
+				--border: rgba(255, 255, 255, 0.08);
+				--border-strong: rgba(255, 255, 255, 0.18);
+				--text: #f5f5f5;
+				--secondary: #a3a3a3;
+				--muted: #737373;
+				--ok: #4cc38a;
+				--err: #e5484d;
+			}
+
+			* {
+				box-sizing: border-box;
+			}
+
+			body {
+				margin: 0;
+				padding: 32px 16px 64px;
+				background: var(--bg);
+				color: var(--text);
+				font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+				font-size: 14px;
+				line-height: 1.5;
+			}
+
+			.container {
+				max-width: 720px;
+				margin: 0 auto;
+				display: flex;
+				flex-direction: column;
+				gap: 20px;
+			}
+
+			header h1 {
+				margin: 0;
+				font-size: 20px;
+				font-weight: 500;
+			}
+
+			header p {
+				margin: 4px 0 0;
+				font-size: 13px;
+				color: var(--muted);
+			}
+
+			.card {
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 12px;
+				padding: 20px;
+				display: flex;
+				flex-direction: column;
+				gap: 16px;
+			}
+
+			.card-head {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 12px;
+			}
+
+			.card h2 {
+				margin: 0;
+				font-size: 15px;
+				font-weight: 500;
+			}
+
+			.field {
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+			}
+
+			.row {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 12px;
+			}
+
+			@media (max-width: 560px) {
+				.row {
+					grid-template-columns: 1fr;
+				}
+			}
+
+			label {
+				font-size: 12px;
+				color: var(--secondary);
+			}
+
+			input,
+			select,
+			textarea {
+				width: 100%;
+				background: var(--input);
+				color: var(--text);
+				border: 1px solid var(--border);
+				border-radius: 8px;
+				padding: 10px 12px;
+				font: inherit;
+				outline: none;
+				transition: border-color 150ms ease;
+			}
+
+			input:focus,
+			select:focus,
+			textarea:focus {
+				border-color: var(--border-strong);
+			}
+
+			textarea {
+				resize: vertical;
+				min-height: 76px;
+			}
+
+			.mono {
+				font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+				font-size: 12px;
+			}
+
+			.inline {
+				display: flex;
+				gap: 8px;
+				align-items: center;
+			}
+
+			.inline > input {
+				flex: 1;
+				min-width: 0;
+			}
+
+			button {
+				appearance: none;
+				border: 1px solid var(--border);
+				background: var(--raised);
+				color: var(--text);
+				border-radius: 8px;
+				padding: 9px 14px;
+				font: inherit;
+				font-size: 13px;
+				font-weight: 500;
+				cursor: pointer;
+				white-space: nowrap;
+				transition: background-color 150ms ease, border-color 150ms ease;
+			}
+
+			button:hover {
+				border-color: var(--border-strong);
+			}
+
+			button.primary {
+				background: var(--text);
+				color: #0a0a0a;
+				border-color: var(--text);
+			}
+
+			button.primary:hover {
+				background: #ffffff;
+			}
+
+			button:disabled {
+				opacity: 0.4;
+				cursor: not-allowed;
+			}
+
+			.actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px;
+				align-items: center;
+			}
+
+			.status {
+				font-size: 12px;
+				min-height: 18px;
+			}
+
+			.status.ok {
+				color: var(--ok);
+			}
+
+			.status.err {
+				color: var(--err);
+			}
+
+			.hint {
+				font-size: 12px;
+				color: var(--muted);
+			}
+
+			pre {
+				margin: 0;
+				padding: 12px;
+				background: var(--input);
+				border: 1px solid var(--border);
+				border-radius: 8px;
+				overflow-x: auto;
+				white-space: pre-wrap;
+				word-break: break-all;
+			}
+
+			.hidden {
+				display: none;
+			}
+		</style>
+	</head>
+	<body>
+		<main class="container">
+			<header>
+				<h1>Gallery Party Config Generator</h1>
+				<p>
+					AES-256-GCM + PBKDF2 (100,000 iterations) — runs locally in your browser.
+				</p>
+			</header>
+
+			<!-- Passphrase -->
+			<section class="card">
+				<div class="field">
+					<label for="passphrase">Encryption / decryption passphrase</label>
+					<div class="inline">
+						<input
+							id="passphrase"
+							type="password"
+							autocomplete="off"
+							placeholder="Enter passphrase (never stored in Cloudflare)"
+						/>
+						<button type="button" id="togglePassBtn">Show</button>
+						<button type="button" id="genPassBtn">Random</button>
+					</div>
+					<span class="hint">Used for both encrypting and decrypting below.</span>
+				</div>
+			</section>
+
+			<!-- Generate / Encrypt -->
+			<section class="card">
+				<div class="card-head">
+					<h2>Generate encrypted config</h2>
+				</div>
+
+				<form id="encryptForm" class="field" style="gap: 14px">
+					<div class="row">
+						<div class="field">
+							<label for="provider">Gallery provider</label>
+							<select id="provider">
+								<option value="immich">Immich (via IMMICH_VPC binding)</option>
+								<option value="mock">Mock (demo gallery)</option>
+							</select>
+						</div>
+
+						<div class="field">
+							<label for="hostPassword">Host password</label>
+							<input id="hostPassword" type="text" value="host" autocomplete="off" />
+						</div>
+					</div>
+
+					<div class="field" id="immichKeyField">
+						<label for="immichKey">Immich API key</label>
+						<input
+							id="immichKey"
+							type="password"
+							autocomplete="off"
+							placeholder="Immich API key"
+						/>
+					</div>
+
+					<div class="field">
+						<label for="shortcuts">Shortcuts (comma or newline separated)</label>
+						<textarea id="shortcuts">Love this! ❤️, Wait, go back!, Haha 😂, Zoom in! 🔍, Gorgeous ✨, Play again! 🔁</textarea>
+					</div>
+
+					<div class="field">
+						<label for="emojis">Overlay emojis (comma separated)</label>
+						<input id="emojis" type="text" value="❤️, 😂, 🔥, 😮, 😍, 👏" />
+					</div>
+
+					<div class="actions">
+						<button type="submit" class="primary">Encrypt config</button>
+						<button type="button" id="copyTokenBtn" disabled>Copy token</button>
+						<button type="button" id="copyEnvBtn" disabled>Copy .env line</button>
+						<span id="encryptStatus" class="status"></span>
+					</div>
+				</form>
+
+				<div id="encryptOutputWrap" class="field hidden">
+					<label for="encryptedOutput">ENCRYPTED_CONFIG</label>
+					<textarea id="encryptedOutput" class="mono" readonly rows="4"></textarea>
+				</div>
+			</section>
+
+			<!-- Parse / Decrypt -->
+			<section class="card">
+				<div class="card-head">
+					<h2>Decrypt &amp; parse existing config</h2>
+				</div>
+
+				<form id="decryptForm" class="field" style="gap: 14px">
+					<div class="field">
+						<label for="decryptInput">Encrypted token (or <span class="mono">ENCRYPTED_CONFIG=...</span> line)</label>
+						<textarea
+							id="decryptInput"
+							class="mono"
+							rows="4"
+							placeholder="v1.<salt>.<iv>.<ciphertext>"
+						></textarea>
+					</div>
+
+					<div class="actions">
+						<button type="submit" class="primary">Decrypt</button>
+						<button type="button" id="loadIntoFormBtn" disabled>Load into form above</button>
+						<span id="decryptStatus" class="status"></span>
+					</div>
+				</form>
+
+				<div id="decryptOutputWrap" class="field hidden">
+					<label>Decrypted JSON</label>
+					<pre id="decryptedJson" class="mono"></pre>
+				</div>
+			</section>
+		</main>
+
+		<script>
+			const PBKDF2_ITERATIONS = 100_000;
+
+			function toBase64Url(bytes) {
+				let binary = '';
+				for (let i = 0; i < bytes.length; i++) {
+					binary += String.fromCharCode(bytes[i]);
+				}
+				return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+			}
+
+			function fromBase64Url(input) {
+				const padded =
+					input.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((input.length + 3) % 4);
+				const binary = atob(padded);
+				const bytes = new Uint8Array(binary.length);
+				for (let i = 0; i < binary.length; i++) {
+					bytes[i] = binary.charCodeAt(i);
+				}
+				return bytes;
+			}
+
+			async function deriveKey(passphrase, salt) {
+				const keyMaterial = await crypto.subtle.importKey(
+					'raw',
+					new TextEncoder().encode(passphrase),
+					'PBKDF2',
+					false,
+					['deriveKey']
+				);
+				return crypto.subtle.deriveKey(
+					{
+						name: 'PBKDF2',
+						salt,
+						iterations: PBKDF2_ITERATIONS,
+						hash: 'SHA-256'
+					},
+					keyMaterial,
+					{ name: 'AES-GCM', length: 256 },
+					false,
+					['encrypt', 'decrypt']
+				);
+			}
+
+			async function encryptPayload(payloadObj, passphrase) {
+				const salt = crypto.getRandomValues(new Uint8Array(16));
+				const iv = crypto.getRandomValues(new Uint8Array(12));
+				const key = await deriveKey(passphrase, salt);
+				const plaintext = new TextEncoder().encode(JSON.stringify(payloadObj));
+				const ciphertext = new Uint8Array(
+					await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext)
+				);
+				return `v1.${toBase64Url(salt)}.${toBase64Url(iv)}.${toBase64Url(ciphertext)}`;
+			}
+
+			async function decryptPayload(rawInput, passphrase) {
+				let token = rawInput.trim();
+				// Allow pasting a full .env or TOML line like ENCRYPTED_CONFIG="v1...."
+				token = token.replace(/^ENCRYPTED_CONFIG\s*=\s*/i, '').trim();
+				token = token.replace(/^["']|["']$/g, '').trim();
+
+				const parts = token.split('.');
+				if (parts.length !== 4 || parts[0] !== 'v1') {
+					throw new Error('Invalid ciphertext format (expected v1.<salt>.<iv>.<data>)');
+				}
+				const salt = fromBase64Url(parts[1]);
+				const iv = fromBase64Url(parts[2]);
+				const data = fromBase64Url(parts[3]);
+				const key = await deriveKey(passphrase, salt);
+				const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
+				return JSON.parse(new TextDecoder().decode(plainBuf));
+			}
+
+			// DOM elements
+			const passphraseEl = document.getElementById('passphrase');
+			const togglePassBtn = document.getElementById('togglePassBtn');
+			const genPassBtn = document.getElementById('genPassBtn');
+			const providerEl = document.getElementById('provider');
+			const immichKeyField = document.getElementById('immichKeyField');
+			const immichKeyEl = document.getElementById('immichKey');
+			const hostPasswordEl = document.getElementById('hostPassword');
+			const shortcutsEl = document.getElementById('shortcuts');
+			const emojisEl = document.getElementById('emojis');
+			const encryptForm = document.getElementById('encryptForm');
+			const encryptedOutput = document.getElementById('encryptedOutput');
+			const encryptOutputWrap = document.getElementById('encryptOutputWrap');
+			const encryptStatus = document.getElementById('encryptStatus');
+			const copyTokenBtn = document.getElementById('copyTokenBtn');
+			const copyEnvBtn = document.getElementById('copyEnvBtn');
+
+			const decryptForm = document.getElementById('decryptForm');
+			const decryptInput = document.getElementById('decryptInput');
+			const decryptStatus = document.getElementById('decryptStatus');
+			const decryptOutputWrap = document.getElementById('decryptOutputWrap');
+			const decryptedJson = document.getElementById('decryptedJson');
+			const loadIntoFormBtn = document.getElementById('loadIntoFormBtn');
+
+			let lastDecrypted = null;
+
+			function setStatus(el, msg, kind = '') {
+				el.textContent = msg;
+				el.className = `status ${kind}`.trim();
+			}
+
+			function syncProviderFields() {
+				immichKeyField.classList.toggle('hidden', providerEl.value !== 'immich');
+			}
+
+			providerEl.addEventListener('change', syncProviderFields);
+			syncProviderFields();
+
+			togglePassBtn.addEventListener('click', () => {
+				const showing = passphraseEl.type === 'text';
+				passphraseEl.type = showing ? 'password' : 'text';
+				togglePassBtn.textContent = showing ? 'Show' : 'Hide';
+			});
+
+			genPassBtn.addEventListener('click', () => {
+				const bytes = crypto.getRandomValues(new Uint8Array(24));
+				passphraseEl.value = toBase64Url(bytes);
+				passphraseEl.type = 'text';
+				togglePassBtn.textContent = 'Hide';
+			});
+
+			function parseList(value, splitNewlines = true) {
+				const pattern = splitNewlines ? /[,\n]+/ : /,+/;
+				return value
+					.split(pattern)
+					.map((s) => s.trim())
+					.filter(Boolean);
+			}
+
+			encryptForm.addEventListener('submit', async (e) => {
+				e.preventDefault();
+				setStatus(encryptStatus, '');
+
+				const passphrase = passphraseEl.value.trim();
+				if (!passphrase) {
+					setStatus(encryptStatus, 'Passphrase is required', 'err');
+					passphraseEl.focus();
+					return;
+				}
+
+				const isImmich = providerEl.value === 'immich';
+				const apiKey = immichKeyEl.value.trim();
+				if (isImmich && !apiKey) {
+					setStatus(encryptStatus, 'Immich API key is required', 'err');
+					immichKeyEl.focus();
+					return;
+				}
+
+				const payload = {
+					gallery: isImmich ? { provider: 'immich', apiKey } : { provider: 'mock' },
+					shortcuts: parseList(shortcutsEl.value, true),
+					emojis: parseList(emojisEl.value, false),
+					hostPassword: hostPasswordEl.value.trim() || 'host'
+				};
+
+				try {
+					const token = await encryptPayload(payload, passphrase);
+					encryptedOutput.value = token;
+					encryptOutputWrap.classList.remove('hidden');
+					copyTokenBtn.disabled = false;
+					copyEnvBtn.disabled = false;
+					setStatus(encryptStatus, 'Encrypted', 'ok');
+				} catch (err) {
+					setStatus(encryptStatus, err instanceof Error ? err.message : 'Encryption failed', 'err');
+				}
+			});
+
+			copyTokenBtn.addEventListener('click', async () => {
+				if (!encryptedOutput.value) return;
+				await navigator.clipboard.writeText(encryptedOutput.value);
+				setStatus(encryptStatus, 'Token copied', 'ok');
+			});
+
+			copyEnvBtn.addEventListener('click', async () => {
+				if (!encryptedOutput.value) return;
+				await navigator.clipboard.writeText(`ENCRYPTED_CONFIG=${encryptedOutput.value}`);
+				setStatus(encryptStatus, '.env line copied', 'ok');
+			});
+
+			decryptForm.addEventListener('submit', async (e) => {
+				e.preventDefault();
+				setStatus(decryptStatus, '');
+				lastDecrypted = null;
+				loadIntoFormBtn.disabled = true;
+
+				const passphrase = passphraseEl.value.trim();
+				if (!passphrase) {
+					setStatus(decryptStatus, 'Passphrase is required', 'err');
+					passphraseEl.focus();
+					return;
+				}
+
+				const raw = decryptInput.value.trim();
+				if (!raw) {
+					setStatus(decryptStatus, 'Paste an encrypted token first', 'err');
+					decryptInput.focus();
+					return;
+				}
+
+				try {
+					const obj = await decryptPayload(raw, passphrase);
+					lastDecrypted = obj;
+					decryptedJson.textContent = JSON.stringify(obj, null, 2);
+					decryptOutputWrap.classList.remove('hidden');
+					loadIntoFormBtn.disabled = false;
+					setStatus(decryptStatus, 'Decrypted', 'ok');
+				} catch (err) {
+					decryptOutputWrap.classList.add('hidden');
+					setStatus(
+						decryptStatus,
+						err instanceof Error && err.message.includes('Invalid ciphertext')
+							? err.message
+							: 'Decryption failed (wrong passphrase or corrupted token)',
+						'err'
+					);
+				}
+			});
+
+			loadIntoFormBtn.addEventListener('click', () => {
+				if (!lastDecrypted) return;
+				const g = lastDecrypted.gallery || { provider: 'mock' };
+				providerEl.value = g.provider === 'immich' ? 'immich' : 'mock';
+				syncProviderFields();
+				immichKeyEl.value = g.apiKey || '';
+				hostPasswordEl.value = lastDecrypted.hostPassword || lastDecrypted.hostPin || 'host';
+				if (Array.isArray(lastDecrypted.shortcuts)) {
+					shortcutsEl.value = lastDecrypted.shortcuts.join(', ');
+				}
+				if (Array.isArray(lastDecrypted.emojis)) {
+					emojisEl.value = lastDecrypted.emojis.join(', ');
+				}
+				setStatus(decryptStatus, 'Loaded into form above', 'ok');
+				encryptForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			});
+		</script>
+	</body>
+</html>
