@@ -2,11 +2,13 @@
 
 With Gallery Party, you can share a gallery with someone else and browse it together in real time. Both of you see the same screen, and videos play at the same time for both people. You can also like, comment, react, video call, use albums, and search.
 
-https://github.com/user-attachments/assets/94af1318-c5b1-4848-a360-712bc9373998
+<img src=images\landing.png>
 
 ## Other example
 
-<img src=images\landing.webp width=400px>
+https://github.com/user-attachments/assets/94af1318-c5b1-4848-a360-712bc9373998
+
+<img src=images\lobby.webp width=400px>
 <img src=images\host.webp width=400px>
 <img src=images\control.webp width=400px>
 <img src=images\gallery.webp width=400px>
