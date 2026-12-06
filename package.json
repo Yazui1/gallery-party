@@ -1,0 +1,13 @@
+{
+	"scripts": {
+		"deploy": "npm run db:migrations:apply && wrangler deploy",
+		"db:migrations:apply": "wrangler d1 migrations apply DB_BINDING --remote"
+	},
+	"cloudflare": {
+		"bindings": {
+			"HOST_PASSWORD_HASH": {
+				"description": "Generate one [here](https://emn178.github.io/online-tools/sha256.html) or leave empty to allow host access without a password."
+			}
+		}
+	}
+}

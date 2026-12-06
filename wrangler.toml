@@ -1,0 +1,26 @@
+name = "gallery-party"
+main = "worker"
+compatibility_date = "2026-04-07"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "worker"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gallery-party-db"
+migrations_dir = "migrations"
+
+[[durable_objects.bindings]]
+name = "PARTY_ROOM"
+class_name = "PartyRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PartyRoom"]
+
+[vars]
+# Lowercase SHA-256 hex hash of the host password.
+# Leave empty in local dev to allow host access without a password.
+HOST_PASSWORD_HASH = ""
