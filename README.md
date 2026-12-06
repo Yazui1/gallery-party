@@ -11,8 +11,8 @@ https://github.com/user-attachments/assets/94af1318-c5b1-4848-a360-712bc9373998
 <img src=images\control.webp width=400px>
 <img src=images\gallery.webp width=400px>
 <img src=images\fullscreen.webp width=400px>
-<img src=images\video.webp width=400px>
 <img src=images\video1.webp width=400px>
+<img src=images\video2.webp width=400px>
 <img src=images\call1.webp width=400px>
 <img src=images\call2.webp width=400px>
 <img src=images\call3.webp width=400px>
