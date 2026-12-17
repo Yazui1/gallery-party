@@ -6,8 +6,12 @@ CREATE TABLE IF NOT EXISTS parties (
 	name TEXT NOT NULL DEFAULT '',
 	created_at INTEGER NOT NULL,
 	host_token_hash TEXT NOT NULL,
-	source_type TEXT NOT NULL DEFAULT 'immich_vpc',
-	source_config TEXT
+	room_salt TEXT NOT NULL,
+	auth_token_hash TEXT NOT NULL,
+	encrypted_config TEXT NOT NULL
 );
+
+CREATE INDEX idx_parties_created_at ON parties(created_at DESC);
+
 
 CREATE INDEX IF NOT EXISTS idx_parties_created_at ON parties(created_at DESC);
