@@ -1,68 +1,101 @@
 # Gallery Party
 
-With Gallery Party, you can share a gallery with someone else and browse it together in real time. Both of you see the same screen, and videos play at the same time for both people. You can also like, comment, react, video call, use albums, and search.
+Browse photos and videos together in real time. Share a private, end-to-end encrypted room link and explore a **Local Folder** or **Immich** library in sync.
 
-<img src=images\landing.png>
+* **Synced viewing:** Scroll, zoom, fullscreen, video playback, and cursors stay in sync.
+* **Interactive:** Likes, 1–5 star ratings, floating comments, quick reactions, albums, and search.
+* **Built-in extras:** Floating video call and VR / 3D gallery mode.
+* **Private by default:** End-to-end encrypted in the browser. Media streams directly from your device or Immich without uploading your library first.
 
-## Other example
+<img src="images/landing.png" alt="Gallery Party landing page">
+
+## Demo & Screenshots
 
 https://github.com/user-attachments/assets/94af1318-c5b1-4848-a360-712bc9373998
 
-<img src=images\lobby.webp width=400px>
-<img src=images\host.webp width=400px>
-<img src=images\control.webp width=400px>
-<img src=images\gallery.webp width=400px>
-<img src=images\fullscreen.webp width=400px>
-<img src=images\video1.webp width=400px>
-<img src=images\video2.webp width=400px>
-<img src=images\call1.webp width=400px>
-<img src=images\call2.webp width=400px>
-<img src=images\call3.webp width=400px>
-<img src=images\call4.webp width=400px>
+<details>
+<summary>More screenshots</summary>
+
+<br>
+
+<img src="images/lobby.webp" width="400" alt="Lobby">
+<img src="images/host.webp" width="400" alt="Host setup">
+<img src="images/control.webp" width="400" alt="Room controls">
+<img src="images/gallery.webp" width="400" alt="Synced gallery grid">
+<img src="images/fullscreen.webp" width="400" alt="Fullscreen viewer">
+<img src="images/video1.webp" width="400" alt="Synced video playback">
+<img src="images/video2.webp" width="400" alt="Video controls">
+<img src="images/call1.webp" width="400" alt="Video call invite">
+<img src="images/call2.webp" width="400" alt="Video call active">
+<img src="images/call3.webp" width="400" alt="Video call overlay">
+<img src="images/call4.webp" width="400" alt="Video call in gallery">
+
+</details>
 
 ## How It Works
 
-* **Real-time sync:** Built on Cloudflare Workers and Durable Objects to keep session state and video playback aligned across participants.
-* **Media sources:** Connects to an Immich API (via Cloudflare VPC or direct URL) or mirrors a selected local folder to the other participant.
+* **End-to-end encrypted:** Your room key lives only in the URL `#fragment` (never sent to the server). Photos, videos, comments, and Immich credentials are encrypted in your browser.
+* **Two media sources:** Stream a **Local Folder** (subfolders become albums) or an **Immich** library (via the included browser extension). Either person can share.
+* **Cloudflare-powered:** Uses Cloudflare Workers + Durable Objects for real-time sync and caches encrypted media chunks at Cloudflare's edge for fast playback.
 
 ## How to Use
 
-Choose the setup that fits your needs:
+**As a Guest** *(no account or extension needed)*
+* Open the invite link from the host (or enter the room code + key in `/lobby`).
+* Browse, react, comment, rate, start a video call, or enter VR/3D mode.
 
-| Variant | Best For | Pros | Cons |
+**As a Host**
+1. Open `/lobby` → **Host** tab and sign in (if you set a host password).
+2. Unlock/create your local **Host Vault** (saves your room key & settings in your browser).
+3. Click **Create Room**, share the invite link, and pick a **Local Folder** or **Immich** source.
+4. Click **Stop Room** when done to disconnect everyone and remove the room.
+
+## Immich Bridge Extension
+
+Required **only** for the person sharing an Immich library (guests and Local Folder users don't need it). Prebuilt folders are included in [`extensions/chrome`](extensions/chrome) and [`extensions/firefox`](extensions/firefox).
+
+**Install**
+1. Click **Code → Download ZIP** on GitHub and extract it.
+2. **Chrome / Edge / Brave / Arc:** Open `chrome://extensions` → enable **Developer mode** → **Load unpacked** → select `extensions/chrome`.
+3. **Firefox (127+):** Open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → select `extensions/firefox/manifest.json` *(must be reloaded after Firefox restarts)*.
+4. Reload Gallery Party.
+
+**Use**
+1. Pick **Immich** in Gallery Party and enter your Immich URL.
+2. Paste an **API key**, or leave it blank to reuse your current Immich browser login.
+3. Click **Allow** in the extension popup on first use (manage/revoke access anytime from the toolbar icon).
+
+## How to Deploy (Self-Host)
+
+Runs on **Cloudflare's Free tier**. Pick the option that fits you:
+
+| Option | Best For | Why Choose It | Trade-off |
 | :--- | :--- | :--- | :--- |
-| **Cloudflare Workers + Domain** *(Recommended)* | Regular use and high traffic | Optimal caching, high request capacity | Requires a domain and an active machine for the tunnel |
-| **Cloudflare Workers Only** | Quick testing | Simplest setup, no domain or local machine needed | No caching, subject to free-tier limits |
-| **Local Dev Tunnel** | Local testing without a domain | No domain or Workers free-tier limits, no long-term setup | Suboptimal caching, requires a local machine, new URL on every restart |
+| **1. Workers + Domain (Tunnel)** *(Recommended)* | Regular use, large libraries & videos | Cloudflare's CDN caches encrypted media *before* your Worker — saves free-tier requests and loads faster | Needs a domain + an always-on machine running `cloudflared` |
+| **2. Workers Only** | Quick 2-minute cloud setup | One-click deploy; no domain or home server needed | Cached media still counts toward the 100k/day free Worker limit |
+| **3. Run Locally** | Occasional use without Cloudflare | No Cloudflare account, no domain, no daily limits | Only online while your PC is running; new URL every restart |
 
-### 1. Cloudflare Workers + Domain (Recommended)
-
+### 1. Cloudflare Workers + Domain via Tunnel *(Recommended)*
 1. [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Yazui1/gallery-party)
-2. Get a (sub)domain if you do not already have one (for example, via [DigitalPlat](https://domain.digitalplat.org)).
-3. Add the domain to Cloudflare following the [Cloudflare domain onboarding guide](https://developers.cloudflare.com/fundamentals/manage-domains/add-site).
-4. Configure a [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel) (Published application) pointing to your Worker deployment URL, and set the **HTTP Host Header** to the Worker's host.
-5. Open Gallery Party at your configured subdomain.
+2. Add a domain/subdomain to Cloudflare (e.g. free via [DigitalPlat](https://domain.digitalplat.org) — [guide](https://developers.cloudflare.com/fundamentals/manage-domains/add-site)).
+3. Create a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) (**Zero Trust → Networks → Tunnels**) and add a **Published application route**:
+   * **Service:** `HTTPS` → `<your-worker>.workers.dev`
+   * **HTTP Host Header:** `<your-worker>.workers.dev`
+4. *(Recommended)* In Cloudflare Dashboard → **Caching → Configuration**, set **Browser Cache TTL** to **Respect Existing Headers**.
+5. Open Gallery Party at your custom domain.
 
 ### 2. Cloudflare Workers Only
-
 1. [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Yazui1/gallery-party)
-2. Open Gallery Party directly using the deployment URL.
+2. Open the `*.workers.dev` URL shown after deployment.
 
 ### 3. Run Locally
-
-1. Install Node.js if needed (on Windows: `winget install -e --id OpenJS.NodeJS`).
-2. Clone the repository and run:
-
+1. Install [Node.js](https://nodejs.org) (Windows: `winget install -e --id OpenJS.NodeJS`).
+2. Download/clone this repo and run:
    ```bash
+   npx wrangler d1 migrations apply gallery-party-db --local
    npx wrangler dev --tunnel
-
-### Connecting Immich via Cloudflare VPC (Optional)
-
-Connect Gallery Party to a private Immich instance over Cloudflare VPC without exposing it publicly:
-
-1. Expose your Immich instance through a **Cloudflare Tunnel** and create a **VPC Service** for it following the [Cloudflare Workers VPC documentation](https://developers.cloudflare.com/workers-vpc/).
-2. Open your Gallery Party Worker's **Settings** page in the Cloudflare dashboard, add a new **VPC Service** binding named `IMMICH_VPC`, and select the VPC service created in step 1.
-3. Enable the VPC option in Gallery Party to route Immich API requests privately through the binding.
+   ```
+3. Share the temporary URL printed in the terminal.
 
 ## License
 

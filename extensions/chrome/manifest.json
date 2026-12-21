@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Gallery Party — Immich Bridge",
+  "version": "1.0.0",
+  "description": "Connect Gallery Party directly to your Immich server.",
+  "permissions": [
+    "cookies",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "bridge.html"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ],
+  "action": {
+    "default_title": "Gallery Party Immich Bridge",
+    "default_popup": "popup.html"
+  }
+}

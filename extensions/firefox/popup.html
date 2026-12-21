@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Gallery Party Immich Bridge</title>
+		<style>
+			:root {
+				color-scheme: dark;
+			}
+			body {
+				margin: 0;
+				padding: 14px;
+				width: 320px;
+				background: #111111;
+				color: #f5f5f5;
+				font: 13px/1.45 system-ui, -apple-system, sans-serif;
+			}
+			h1 {
+				margin: 0 0 4px;
+				font-size: 14px;
+				font-weight: 600;
+			}
+			p {
+				margin: 0 0 10px;
+				color: #8a8a8a;
+				font-size: 12px;
+			}
+			.hidden {
+				display: none !important;
+			}
+			.card {
+				background: #171717;
+				border: 1px solid rgba(255, 255, 255, 0.09);
+				border-radius: 10px;
+				padding: 10px;
+				margin-bottom: 10px;
+			}
+			.row {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 8px;
+			}
+			.badge {
+				display: inline-flex;
+				align-items: center;
+				gap: 6px;
+				font-size: 11px;
+				color: #4cc38a;
+			}
+			.dot {
+				width: 7px;
+				height: 7px;
+				border-radius: 50%;
+				background: #4cc38a;
+			}
+			.mono {
+				font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+				color: #f5f5f5;
+				font-size: 12px;
+				word-break: break-all;
+			}
+			.actions {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 8px;
+				margin-top: 10px;
+			}
+			input[type='url'] {
+				width: 100%;
+				box-sizing: border-box;
+				height: 32px;
+				padding: 0 8px;
+				border-radius: 7px;
+				border: 1px solid rgba(255, 255, 255, 0.12);
+				background: #0a0a0a;
+				color: #f5f5f5;
+				font-size: 12px;
+				margin-bottom: 8px;
+			}
+			button {
+				width: 100%;
+				height: 34px;
+				border: 0;
+				border-radius: 7px;
+				background: #f5f5f5;
+				color: #0a0a0a;
+				font-size: 12px;
+				font-weight: 600;
+				cursor: pointer;
+			}
+			button:disabled {
+				opacity: 0.45;
+				cursor: default;
+			}
+			button.secondary {
+				background: #222222;
+				color: #f5f5f5;
+				border: 1px solid rgba(255, 255, 255, 0.1);
+			}
+			button.link {
+				width: auto;
+				height: auto;
+				background: transparent;
+				color: #8a8a8a;
+				font-weight: 500;
+				padding: 2px 4px;
+			}
+			button.link:hover {
+				color: #e5484d;
+			}
+			.origin-item {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 8px;
+				padding: 5px 0;
+				border-top: 1px solid rgba(255, 255, 255, 0.06);
+			}
+			.origin-item:first-child {
+				border-top: 0;
+				padding-top: 0;
+			}
+			.status {
+				margin-top: 8px;
+				font-size: 11px;
+				color: #a8a8a8;
+				word-break: break-word;
+			}
+			.status.err {
+				color: #e5484d;
+			}
+			.status.ok {
+				color: #4cc38a;
+			}
+		</style>
+	</head>
+	<body>
+		<!-- Automatic approval prompt opened when connecting Immich -->
+		<div id="approve-view" class="hidden">
+			<h1 style="margin-bottom: 6px;">Allow Immich Connection</h1>
+			<div class="card">
+				<div id="approve-host-row" class="hidden" style="margin-bottom: 8px;">
+					<p style="margin-bottom: 2px;">Allow access to Immich server:</p>
+					<div id="approve-immich-origin" class="mono"></div>
+				</div>
+				<div id="approve-cookie-row" class="hidden">
+					<p style="margin-bottom: 2px;">Allow session-cookie auth for:</p>
+					<div id="approve-page-origin" class="mono"></div>
+				</div>
+			</div>
+			<div class="actions">
+				<button id="approve-cancel" type="button" class="secondary">Cancel</button>
+				<button id="approve-allow" type="button">Allow</button>
+			</div>
+			<div id="approve-status" class="status"></div>
+		</div>
+
+		<!-- Standard toolbar popup -->
+		<div id="status-view" class="hidden">
+			<div class="row" style="margin-bottom: 6px;">
+				<h1>Gallery Party Bridge</h1>
+				<span class="badge"><span class="dot"></span>Active</span>
+			</div>
+			<p>Bridges Gallery Party directly to your Immich server using headers and native HTTP ranges.</p>
+
+			<div id="grant-host-card" class="card">
+				<p style="margin-bottom: 6px; color: #a8a8a8;">Grant site or Immich host permission</p>
+				<form id="grant-host-form">
+					<input
+						id="grant-host-input"
+						type="url"
+						placeholder="https://photos.example.com"
+						required
+					/>
+					<button id="grant-host-btn" type="submit" class="secondary">Allow host access</button>
+				</form>
+				<div id="grant-host-status" class="status"></div>
+			</div>
+
+			<div id="trusted-card" class="card hidden" style="margin-bottom: 0;">
+				<p style="margin-bottom: 6px; color: #a8a8a8;">Trusted origins (session-cookie auth)</p>
+				<div id="trusted-list"></div>
+			</div>
+		</div>
+
+		<script src="popup.js"></script>
+	</body>
+</html>

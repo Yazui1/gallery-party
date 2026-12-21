@@ -6,7 +6,13 @@
 	"cloudflare": {
 		"bindings": {
 			"HOST_PASSWORD_HASH": {
-				"description": "Generate one [here](https://emn178.github.io/online-tools/sha256.html) or leave empty to allow host access without a password."
+				"description": "Optional (Recommended). Lowercase SHA-256 hash of your host password (generate one [here](https://emn178.github.io/online-tools/sha256.html)). Leave empty to allow creating rooms without a password."
+			},
+			"TURNSTILE_SITE_KEY": {
+				"description": "Optional (Recommended). Cloudflare Turnstile Site Key for CAPTCHA protection on host sign-in (only used when `HOST_PASSWORD_HASH` is set). Create a widget in the [Cloudflare Dashboard](https://dash.cloudflare.com/?to=/:account/turnstile) or leave empty to disable."
+			},
+			"TURNSTILE_SECRET_KEY": {
+				"description": "Optional (Recommended). Cloudflare Turnstile Secret Key paired with `TURNSTILE_SITE_KEY`. Leave empty to disable CAPTCHA."
 			}
 		}
 	}

@@ -22,5 +22,9 @@ new_sqlite_classes = ["PartyRoom"]
 
 [vars]
 # Lowercase SHA-256 hex hash of the host password.
-# Leave empty in local dev to allow host access without a password.
+# Leave empty to allow host access without a password.
 HOST_PASSWORD_HASH = ""
+# Optional Cloudflare Turnstile keys for host sign-in CAPTCHA (only active when HOST_PASSWORD_HASH is set).
+# Leave empty to skip CAPTCHA verification.
+TURNSTILE_SITE_KEY = ""
+TURNSTILE_SECRET_KEY = ""
