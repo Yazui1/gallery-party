@@ -71,10 +71,15 @@ var worker_default = {
       origin = new URL(req.url).origin;
     }
     await initialized;
-    let pragma = req.headers.get("cache-control") || "";
-    let res = !pragma.includes("no-cache") && await r2(req);
-    if (res) return res;
+    /* gp-scoped-edge-cache */
     let { pathname, search } = new URL(req.url);
+    const is_media_cacheable =
+      (req.method === "GET" || req.method === "HEAD") &&
+      pathname.startsWith("/api/media/") &&
+      !req.headers.has("upgrade");
+    let pragma = is_media_cacheable ? (req.headers.get("cache-control") || "") : "";
+    let res = is_media_cacheable && !pragma.includes("no-cache") ? await r2(req) : void 0;
+    if (res) return res;
     try {
       pathname = decodeURIComponent(pathname);
     } catch {
@@ -116,8 +121,9 @@ var worker_default = {
         }
       });
     }
+    if (!is_media_cacheable || res.status >= 400) return res;
     pragma = res.headers.get("cache-control") || "";
-    return pragma && res.status < 400 ? c(req, res, ctx) : res;
+    return pragma ? c(req, res, ctx) : res;
   }
 };
 export {
