@@ -4,7 +4,7 @@ Browse photos and videos together in real time. Share a private, end-to-end encr
 
 * **Synced viewing:** Scroll, zoom, fullscreen, video playback, and cursors stay in sync.
 * **Interactive:** Likes, 1–5 star ratings, floating comments, quick reactions, albums, and search.
-* **Built-in extras:** Floating video call and VR / 3D gallery mode.
+* **Built-in extras:** Floating video call, VR / 3D gallery mode and background audio playlists.
 * **Private by default:** End-to-end encrypted in the browser. Media streams directly from your device or Immich without uploading your library first.
 
 <img src="images/landing.png" alt="Gallery Party landing page">
